@@ -74,3 +74,11 @@ body.chaos-active:after{background:radial-gradient(circle at var(--blast-x,50%) 
 .chaos-secondary-ring{position:absolute;left:var(--x);top:var(--y);width:10px;height:10px;border:2px solid #ff9cbd;border-radius:50%;transform:translate(-50%,-50%);animation:chaosRing 1.8s .12s cubic-bezier(.08,.7,.16,1) forwards}
 .chaos-debris{filter:drop-shadow(0 10px 13px #000b);backface-visibility:hidden}
 @media(prefers-reduced-motion:reduce){.chaos-secondary-ring{display:none!important}}
+
+
+/* CHAOS 3.0 — canvas-powered cinematic blast */
+.chaos-canvas{position:fixed;inset:0;z-index:10000;width:100vw;height:100vh;pointer-events:none}
+body.chaos-active{animation:chaosScreenShake .075s linear 20;overflow-x:hidden}
+body.chaos-active:before{z-index:9997;opacity:.7;animation:chaosScan .2s steps(2) 8}
+body.chaos-active:after{z-index:9996;animation:chaosFlash 1.35s ease-out forwards}
+.chaos-debris-layer{display:none!important}
