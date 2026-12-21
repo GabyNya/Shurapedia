@@ -82,3 +82,21 @@ body.chaos-active{animation:chaosScreenShake .075s linear 20;overflow-x:hidden}
 body.chaos-active:before{z-index:9997;opacity:.7;animation:chaosScan .2s steps(2) 8}
 body.chaos-active:after{z-index:9996;animation:chaosFlash 1.35s ease-out forwards}
 .chaos-debris-layer{display:none!important}
+
+
+/* Full encyclopedia article reader */
+.article-open{border:0;padding:0;background:none;font:inherit;text-align:left;cursor:pointer}
+.article-open:hover{color:#ffd0df}
+.article-modal .modal-content{background:linear-gradient(145deg,#2b1422,#160b12);color:var(--text);border:1px solid #94506d;border-radius:10px;box-shadow:0 25px 90px #000b}
+.article-modal .modal-header{padding:28px 32px;border-bottom:1px solid #704058;align-items:flex-start}
+.article-modal .modal-title{font-size:clamp(28px,4vw,42px);font-weight:800;margin-top:12px}
+.article-modal .modal-body{padding:28px 32px 34px}
+.article-modal-lead{font-size:17px;line-height:1.7;color:#ffd0df;padding:0 0 23px;border-bottom:1px solid #563247;margin-bottom:25px}
+.article-modal-section{margin:0 0 25px}
+.article-modal-section h3{font-size:17px;font-weight:800;color:var(--gold);margin-bottom:9px}
+.article-modal-section p{font-size:14px;line-height:1.85;color:#d4bac6;margin:0}
+.article-source-note{padding:17px 19px;background:#170b13;border-left:3px solid var(--pink);color:#c8aab8;font-size:12px;line-height:1.7}
+.article-source-note b{color:#fff0f5}
+.article-modal .modal-footer{border-top:1px solid #704058;padding:18px 30px}
+.article-modal .modal-footer>span{margin-right:auto;color:#98778a;font:7px 'Press Start 2P'}
+@media(max-width:575px){.article-modal .modal-header,.article-modal .modal-body{padding:22px}.article-modal .modal-footer{padding:16px 22px}}
