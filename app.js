@@ -44,49 +44,110 @@
     result.textContent=drawUnique();result.classList.add("pop-in");
     $("#chaosCategory").textContent=categories[Math.floor(Math.random()*categories.length)];
     generated++;$("#chaosCounter").textContent=generated+" / ∞";
-    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if(reduced){chaosRunning=false;return;}
-    const buttonRect=chaosButton.getBoundingClientRect();
-    const cx=Math.max(0,Math.min(innerWidth,buttonRect.left+buttonRect.width/2));
-    const cy=Math.max(0,Math.min(innerHeight,buttonRect.top+buttonRect.height/2));
-    document.documentElement.style.setProperty("--blast-x",(cx/innerWidth*100)+"%");
-    document.documentElement.style.setProperty("--blast-y",(cy/innerHeight*100)+"%");
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){chaosRunning=false;return;}
+
+    const rect=chaosButton.getBoundingClientRect();
+    const ox=rect.left+rect.width/2,oy=rect.top+rect.height/2;
+    document.documentElement.style.setProperty("--blast-x",(ox/innerWidth*100)+"%");
+    document.documentElement.style.setProperty("--blast-y",(oy/innerHeight*100)+"%");
     document.body.classList.add("chaos-active");
-    const layer=document.createElement("div");layer.className="chaos-debris-layer";layer.setAttribute("aria-hidden","true");document.body.appendChild(layer);
-    const ring=document.createElement("div");ring.className="chaos-burst-ring";ring.style.setProperty("--x",cx+"px");ring.style.setProperty("--y",cy+"px");layer.appendChild(ring);
-    const glyphs=["🍺","🐟","💥","✦","★","🥫","?!","404","Ш.","▓","⚡","◈","🍞","🫧"];
-    for(let i=0;i<34;i++){
-      const bit=document.createElement("span");bit.className="chaos-debris";
-      bit.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
-      const angle=Math.random()*Math.PI*2,dist=130+Math.random()*Math.max(innerWidth,innerHeight)*.48;
-      const dx=Math.cos(angle)*dist,dy=Math.sin(angle)*dist;
-      bit.style.setProperty("--x",cx+"px");bit.style.setProperty("--y",cy+"px");
-      bit.style.setProperty("--size",(13+Math.random()*30)+"px");
-      bit.style.setProperty("--tint",["#ff82ad","#ffd68c","#a9d8e9","#fff0f5"][i%4]);
-      layer.appendChild(bit);
-      bit.animate([{transform:"translate(-50%,-50%) translateZ(0) scale(.05) rotate(0deg)",opacity:0},{transform:"translate(-50%,-50%) translateZ("+depth+"px) scale(1.55) rotate("+spin*.12+"deg)",opacity:1,offset:.13},{transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) translateZ("+depth+"px) scale(.9) rotate("+spin+"deg)",opacity:1,offset:.62},{transform:"translate(calc(-50% + "+(dx*.88)+"px),calc(-50% + "+(dy*.88)+"px)) translateZ(0) scale(.55) rotate("+(spin*1.2)+"deg)",opacity:0}],{duration:2600+Math.random()*1500,delay:Math.random()*180,easing:"cubic-bezier(.12,.72,.22,1)",fill:"forwards"});
+    chaosButton.disabled=true;chaosButton.textContent="СИСТЕМА РОЗВАЛЮЄТЬСЯ…";
+
+    /* Real-time canvas physics: sparks, metal-like shards, smoke and shockwaves. */
+    const canvas=document.createElement("canvas");
+    canvas.className="chaos-canvas";canvas.setAttribute("aria-hidden","true");
+    document.body.appendChild(canvas);
+    const ctx=canvas.getContext("2d");
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    function resize(){canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);canvas.style.width=innerWidth+"px";canvas.style.height=innerHeight+"px";ctx.setTransform(dpr,0,0,dpr,0,0);}
+    resize();
+    const palette=["#fff4f7","#ffd18a","#ff6f9f","#d94d7c","#9ed8ed","#f5a9c5"];
+    const particles=[];
+    for(let i=0;i<190;i++){
+      const a=Math.random()*Math.PI*2;
+      const speed=(i<55?5+Math.random()*17:2+Math.random()*11);
+      const shard=i<95;
+      particles.push({x:ox+(Math.random()-.5)*18,y:oy+(Math.random()-.5)*18,
+        vx:Math.cos(a)*speed,vy:Math.sin(a)*speed-(Math.random()*3),
+        gravity:shard?.13:.045,drag:shard?.986:.975,
+        size:shard?4+Math.random()*13:1+Math.random()*3,
+        angle:Math.random()*6.28,spin:(Math.random()-.5)*.34,
+        life:1,decay:shard?.003+Math.random()*.004:.009+Math.random()*.012,
+        color:palette[Math.floor(Math.random()*palette.length)],shard,
+        sides:shard?3+Math.floor(Math.random()*4):0});
     }
+    const smoke=Array.from({length:28},()=>({x:ox+(Math.random()-.5)*35,y:oy+(Math.random()-.5)*35,
+      vx:(Math.random()-.5)*2.8,vy:-.5-Math.random()*2.8,r:12+Math.random()*25,life:.45+Math.random()*.3}));
+    const waves=[{r:8,a:1,w:7,s:18},{r:4,a:.85,w:3,s:11,delay:150},{r:3,a:.7,w:2,s:7,delay:370}];
+    let frame=0,raf=0,last=performance.now(),active=true;
+    function draw(now){
+      if(!active)return;
+      const dt=Math.min(2,(now-last)/16.67||1);last=now;frame+=dt;
+      ctx.clearRect(0,0,innerWidth,innerHeight);
+      /* expanding pressure rings */
+      waves.forEach(w=>{
+        if(frame<w.delay/16.67)return;
+        w.r+=w.s*dt;w.a*=Math.pow(.976,dt);
+        ctx.beginPath();ctx.arc(ox,oy,w.r,0,Math.PI*2);
+        ctx.strokeStyle="rgba(255,190,215,"+Math.max(0,w.a)+")";
+        ctx.lineWidth=Math.max(1,w.w*(1-w.r/(Math.max(innerWidth,innerHeight)*1.3)));
+        ctx.shadowBlur=22;ctx.shadowColor="#ff5b91";ctx.stroke();ctx.shadowBlur=0;
+      });
+      /* drifting smoke clouds */
+      smoke.forEach(p=>{
+        p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=.13*dt;p.life-=.0019*dt;
+        if(p.life>0){ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle="rgba(55,24,43,"+(p.life*.26)+")";ctx.fill();}
+      });
+      /* physically falling and spinning fragments */
+      particles.forEach(p=>{
+        if(p.life<=0)return;
+        p.vx*=Math.pow(p.drag,dt);p.vy=p.vy*p.drag+p.gravity*dt;
+        p.x+=p.vx*dt;p.y+=p.vy*dt;p.angle+=p.spin*dt;p.life-=p.decay*dt;
+        ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.globalAlpha=Math.max(0,p.life);
+        if(p.shard){
+          ctx.beginPath();
+          for(let k=0;k<p.sides;k++){const a=k*Math.PI*2/p.sides;const rr=p.size*(k%2?.55:1);ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}
+          ctx.closePath();ctx.fillStyle=p.color;ctx.shadowBlur=12;ctx.shadowColor=p.color;ctx.fill();
+          ctx.strokeStyle="rgba(255,255,255,.7)";ctx.lineWidth=1;ctx.stroke();
+        }else{
+          ctx.beginPath();ctx.arc(0,0,p.size,0,Math.PI*2);ctx.fillStyle=p.color;ctx.shadowBlur=15;ctx.shadowColor=p.color;ctx.fill();
+        }
+        ctx.restore();
+      });
+      /* hot core fades after the initial blast */
+      const flash=Math.max(0,1-frame/23);
+      if(flash){const g=ctx.createRadialGradient(ox,oy,0,ox,oy,90+frame*7);g.addColorStop(0,"rgba(255,255,255,"+(.9*flash)+")");g.addColorStop(.18,"rgba(255,160,195,"+(.55*flash)+")");g.addColorStop(1,"rgba(255,80,140,0)");ctx.fillStyle=g;ctx.fillRect(ox-700,oy-700,1400,1400);}
+      if(frame<430)raf=requestAnimationFrame(draw);
+    }
+    raf=requestAnimationFrame(draw);
+
+    /* Page panels fly outward, hang in the air, then snap back into place. */
     const targets=[...document.querySelectorAll(".hero-note,.article-card,.archive-feature,.archive-panel,.mini-oracle,.chaos-main,.section-heading,.about-box,.gallery-empty,.ticker,.brand-mark")].filter(el=>el.getBoundingClientRect().width>0);
-    targets.forEach((el,index)=>{
-      const rect=el.getBoundingClientRect();
-      const dx=(Math.random()-.5)*Math.min(innerWidth*.9,680);
-      const dy=(Math.random()-.5)*Math.min(innerHeight*.85,560);
-      const rotate=(Math.random()-.5)*Math.min(100,35+index*2);
-      const delay=Math.random()*90;
+    targets.forEach((el,i)=>{
+      const r=el.getBoundingClientRect();
+      const vx=(r.left+r.width/2-ox),vy=(r.top+r.height/2-oy);
+      const len=Math.hypot(vx,vy)||1;
+      const distance=260+Math.random()*420;
+      const dx=vx/len*distance+(Math.random()-.5)*170;
+      const dy=vy/len*distance+(Math.random()-.5)*190;
+      const spin=(Math.random()-.5)*75;
       el.animate([
-        {transform:"translate3d(0,0,0) rotate(0deg) scale(1)",opacity:1,filter:"blur(0)"},
-        {transform:"translate3d("+dx+"px,"+dy+"px,0) rotate("+rotate+"deg) scale(.82)",opacity:.28,filter:"blur(2px)",offset:.38},
-        {transform:"translate3d("+(-dx*.08)+"px,"+(-dy*.08)+"px,0) rotate("+(-rotate*.12)+"deg) scale(1.02)",opacity:1,filter:"blur(0)",offset:.78},
-        {transform:"translate3d(0,0,0) rotate(0deg) scale(1)",opacity:1,filter:"blur(0)"}
-      ],{duration:2450+Math.random()*550,delay,easing:"cubic-bezier(.18,.72,.22,1)",fill:"none"});
+        {transform:"translate3d(0,0,0) rotate(0) scale(1)",opacity:1,filter:"blur(0)"},
+        {transform:"translate3d("+(dx*.35)+"px,"+(dy*.35)+"px,0) rotate("+(spin*.35)+"deg) scale(.94)",opacity:.9,filter:"blur(1px)",offset:.13},
+        {transform:"translate3d("+dx+"px,"+dy+"px,0) rotate("+spin+"deg) scale(.78)",opacity:.12,filter:"blur(4px)",offset:.43},
+        {transform:"translate3d("+(dx*.88)+"px,"+(dy*.88)+"px,0) rotate("+(spin*.8)+"deg) scale(.82)",opacity:.2,filter:"blur(2px)",offset:.65},
+        {transform:"translate3d("+(dx*.08)+"px,"+(dy*.08)+"px,0) rotate("+(spin*.08)+"deg) scale(1.03)",opacity:1,filter:"blur(0)",offset:.9},
+        {transform:"translate3d(0,0,0) rotate(0) scale(1)",opacity:1,filter:"blur(0)"}
+      ],{duration:5900+Math.random()*650,delay:Math.random()*180,easing:"cubic-bezier(.18,.72,.22,1)",fill:"none"});
     });
-    chaosButton.disabled=true;chaosButton.textContent="ВІДНОВЛЕННЯ СИСТЕМИ…";
-    window.setTimeout(()=>{
-      document.body.classList.remove("chaos-active");layer.remove();
+    const finish=()=>{
+      if(!active)return;active=false;cancelAnimationFrame(raf);canvas.remove();
+      document.body.classList.remove("chaos-active");
       document.documentElement.style.removeProperty("--blast-x");document.documentElement.style.removeProperty("--blast-y");
       chaosButton.disabled=false;chaosButton.textContent="ЗАПУСТИТИ ХАОС ↗";chaosRunning=false;
       notify("Систему відновлено. Рибка заперечує свою причетність.");
-    },6500);
+    };
+    window.setTimeout(finish,7200);
   }
   chaosButton.addEventListener("click",launchChaos);
   const forecasts=["Місяць у холодильнику: не плануй серйозних розмов із продуктами.","Сприятливий день для пошуку пульта. Несприятливий — для пояснення, навіщо ти на кухні.","Зірки радять перевірити, чи рибка не стала старшою за тебе.","Сьогодні будь-яка кришка знайдеться лише після того, як купиш нову.","Увечері можливий контакт із загадковим бутербродом.","Фінансовий прогноз: гаманець просить не дивитися на доставку."];
