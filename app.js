@@ -64,7 +64,7 @@
       bit.style.setProperty("--size",(13+Math.random()*30)+"px");
       bit.style.setProperty("--tint",["#ff82ad","#ffd68c","#a9d8e9","#fff0f5"][i%4]);
       layer.appendChild(bit);
-      bit.animate([{transform:"translate(-50%,-50%) scale(.1) rotate(0deg)",opacity:0},{transform:"translate(-50%,-50%) scale(1.25) rotate("+(Math.random()*100-50)+"deg)",opacity:1,offset:.12},{transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(.7) rotate("+(Math.random()*900-450)+"deg)",opacity:0}],{duration:1150+Math.random()*500,easing:"cubic-bezier(.12,.72,.22,1)",fill:"forwards"});
+      bit.animate([{transform:"translate(-50%,-50%) translateZ(0) scale(.05) rotate(0deg)",opacity:0},{transform:"translate(-50%,-50%) translateZ("+depth+"px) scale(1.55) rotate("+spin*.12+"deg)",opacity:1,offset:.13},{transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) translateZ("+depth+"px) scale(.9) rotate("+spin+"deg)",opacity:1,offset:.62},{transform:"translate(calc(-50% + "+(dx*.88)+"px),calc(-50% + "+(dy*.88)+"px)) translateZ(0) scale(.55) rotate("+(spin*1.2)+"deg)",opacity:0}],{duration:2600+Math.random()*1500,delay:Math.random()*180,easing:"cubic-bezier(.12,.72,.22,1)",fill:"forwards"});
     }
     const targets=[...document.querySelectorAll(".hero-note,.article-card,.archive-feature,.archive-panel,.mini-oracle,.chaos-main,.section-heading,.about-box,.gallery-empty,.ticker,.brand-mark")].filter(el=>el.getBoundingClientRect().width>0);
     targets.forEach((el,index)=>{
@@ -86,7 +86,7 @@
       document.documentElement.style.removeProperty("--blast-x");document.documentElement.style.removeProperty("--blast-y");
       chaosButton.disabled=false;chaosButton.textContent="ЗАПУСТИТИ ХАОС ↗";chaosRunning=false;
       notify("Систему відновлено. Рибка заперечує свою причетність.");
-    },3300);
+    },6500);
   }
   chaosButton.addEventListener("click",launchChaos);
   const forecasts=["Місяць у холодильнику: не плануй серйозних розмов із продуктами.","Сприятливий день для пошуку пульта. Несприятливий — для пояснення, навіщо ти на кухні.","Зірки радять перевірити, чи рибка не стала старшою за тебе.","Сьогодні будь-яка кришка знайдеться лише після того, як купиш нову.","Увечері можливий контакт із загадковим бутербродом.","Фінансовий прогноз: гаманець просить не дивитися на доставку."];
