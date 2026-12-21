@@ -1,64 +1,44 @@
 (() => {
-  const storageKey = "shurapedia-saved-v1";
-  let saved = new Set(JSON.parse(localStorage.getItem(storageKey) || "[]"));
-  const count = document.getElementById("savedCount");
-  const toastEl = document.getElementById("savedToast");
-  const toast = window.bootstrap ? new bootstrap.Toast(toastEl, { delay: 1600 }) : null;
-  function syncSaved() {
-    count.textContent = saved.size;
-    document.querySelectorAll("[data-save]").forEach(button => {
-      const active = saved.has(button.dataset.save);
-      button.classList.toggle("active", active);
-      button.textContent = active ? "★" : "☆";
-      button.setAttribute("aria-pressed", String(active));
-    });
-    localStorage.setItem(storageKey, JSON.stringify([...saved]));
+  const storageKey = "shurapedia-saved-v2";
+  let saved = new Set();
+  try { saved = new Set(JSON.parse(localStorage.getItem(storageKey) || "[]")); } catch {}
+  const $ = (s) => document.querySelector(s);
+  const toastEl = $("#savedToast");
+  const toast = window.bootstrap && toastEl ? new bootstrap.Toast(toastEl,{delay:1900}) : null;
+  function notify(message){ if(toastEl){toastEl.querySelector(".toast-body").textContent=message;toast?.show();} }
+  function syncSaved(){
+    $("#savedCount").textContent=saved.size;
+    document.querySelectorAll("[data-save]").forEach(b=>{const on=saved.has(b.dataset.save);b.classList.toggle("active",on);b.textContent=on?"★":"☆";b.setAttribute("aria-pressed",String(on));});
+    localStorage.setItem(storageKey,JSON.stringify([...saved]));
   }
-  document.querySelectorAll("[data-save]").forEach(button => button.addEventListener("click", () => {
-    const name = button.dataset.save;
-    saved.has(name) ? saved.delete(name) : saved.add(name);
-    syncSaved();
-    toastEl.querySelector(".toast-body").textContent = saved.has(name) ? "Додано до збереженого: " + name : "Видалено зі збереженого: " + name;
-    toast?.show();
-  }));
-  document.getElementById("savedToggle").addEventListener("click", () => {
-    const names = [...saved];
-    toastEl.querySelector(".toast-body").textContent = names.length ? "Збережено: " + names.join(", ") : "Тут поки порожньо. Натисни ☆ на картці статті.";
-    toast?.show();
-    if (!toast) alert(names.length ? names.join("\n") : "Список збереженого порожній.");
-  });
-  const search = document.getElementById("articleSearch");
-  const cards = [...document.querySelectorAll(".article-item")];
-  const noResults = document.getElementById("noResults");
-  function filterArticles() {
-    const query = search.value.trim().toLocaleLowerCase("uk");
-    let visible = 0;
-    cards.forEach(card => {
-      const match = !query || (card.dataset.search + " " + card.innerText).toLocaleLowerCase("uk").includes(query);
-      card.classList.toggle("d-none", !match);
-      if (match) visible++;
-    });
-    noResults.classList.toggle("d-none", visible !== 0);
-  }
-  search.addEventListener("input", filterArticles);
-  document.addEventListener("keydown", event => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-      event.preventDefault(); search.focus();
-    }
-    if (event.key === "Escape") { search.value = ""; filterArticles(); search.blur(); }
-  });
-  const phrases = [
-    "Шура, піва хачу!",
-    "Шура, де моя рибка?",
-    "Пивний настрій активовано.",
-    "Рибка сьогодні головна.",
-    "Ніч, кухня і меми."
+  document.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>{const n=b.dataset.save;saved.has(n)?saved.delete(n):saved.add(n);syncSaved();notify(saved.has(n)?"До колекції додано: "+n:"З колекції прибрано: "+n);}));
+  $("#savedToggle").addEventListener("click",()=>notify(saved.size?"Твоя колекція: "+[...saved].join(" · "):"Колекція порожня. Збережи зірочкою те, що сподобалось."));
+  const search=$("#articleSearch"),cards=[...document.querySelectorAll(".article-item")],empty=$("#noResults");
+  function filter(){const q=search.value.trim().toLocaleLowerCase("uk");let n=0;cards.forEach(card=>{const ok=!q||(card.dataset.search+" "+card.innerText).toLocaleLowerCase("uk").includes(q);card.classList.toggle("d-none",!ok);if(ok)n++;});empty.classList.toggle("d-none",n>0);}
+  search.addEventListener("input",filter);
+  document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();search.focus();}if(e.key==="Escape"){search.value="";filter();search.blur();}});
+  const original="Шура, піва хачу!";
+  const phrasePool=[
+    "Шура, холодильник знову дивиться на мене підозріло.","Рибка скликала термінову нараду. Порядок денний — корм.",
+    "Пиво охололо. Атмосфера теж.","Шура, це не безлад — це археологічний шар кухні.",
+    "О 03:17 навіть чайник починає підозрювати сюжетний поворот.","Рибка сьогодні на режимі генерального директора.",
+    "Холодильник відкрився. Бюджет заплакав.","Шура, у нас закінчився план. Залишився тільки план Б — перекус.",
+    "Кухонний стілець бачив більше, ніж сімейний архів.","Рибка відмовилась коментувати ситуацію без адвоката.",
+    "План на вечір: зайти на кухню і забути навіщо.","Шура, це стратегічний запас. Не питай, чому він у каструлі.",
+    "У холодильнику прохолодно, зате в душі — протяг.","Рибка поставила лайк, але з іншого акваріума.",
+    "Коли життя дає лимони, перевір чи це не декорація до борщу.","Шура, терміново потрібна комісія з питань бутерброда.",
+    "Офіційно заявляю: ця ложка тут лежить за сюжетом.","Пиво не вирішує проблеми. Але іноді допомагає знайти холодильник.",
+    "Рівень хаосу: кришка від банки знайшлася раніше за саму банку.","Рибка знає пароль від вайфаю. Просто не довіряє людям."
   ];
-  document.getElementById("generatePhrase").addEventListener("click", () => {
-    const output = document.getElementById("generatedPhrase");
-    let next = phrases[Math.floor(Math.random() * phrases.length)];
-    if (phrases.length > 1 && next === output.textContent) next = phrases[(phrases.indexOf(next) + 1) % phrases.length];
-    output.textContent = next;
-  });
+  const categories=["КУХОННА ФІЛОСОФІЯ","РИБ'ЯЧИЙ КОМІТЕТ","НІЧНА ЗМІНА","ПИВНА ЛОГІСТИКА","НЕПОЯСНЕННЕ"];
+  let phraseBag=[],lastPhrase="",generated=0;
+  function drawUnique(){if(!phraseBag.length)phraseBag=phrasePool.filter(x=>x!==lastPhrase).sort(()=>Math.random()-.5);const value=phraseBag.pop();lastPhrase=value;return value;}
+  $("#generatePhrase").addEventListener("click",()=>{const out=$("#generatedPhrase");const options=[original,...phrasePool];let val;do{val=options[Math.floor(Math.random()*options.length)];}while(val===out.textContent&&options.length>1);out.textContent=val;});
+  $("#chaosButton").addEventListener("click",()=>{const result=$("#chaosResult");result.classList.remove("pop-in");void result.offsetWidth;result.textContent=drawUnique();result.classList.add("pop-in");$("#chaosCategory").textContent=categories[Math.floor(Math.random()*categories.length)];generated++;$("#chaosCounter").textContent=generated+" / ∞";});
+  const forecasts=["Місяць у холодильнику: не плануй серйозних розмов із продуктами.","Сприятливий день для пошуку пульта. Несприятливий — для пояснення, навіщо ти на кухні.","Зірки радять перевірити, чи рибка не стала старшою за тебе.","Сьогодні будь-яка кришка знайдеться лише після того, як купиш нову.","Увечері можливий контакт із загадковим бутербродом.","Фінансовий прогноз: гаманець просить не дивитися на доставку."];
+  const fish=["Мовчання — золото. Особливо коли ти рибка і в тебе немає мікрофона.","Не пливи проти течії, якщо це просто хтось зливає воду.","Велика мудрість починається з маленької бульбашки.","Якщо акваріум здається замалим — можливо, це просто понеділок.","Не кожен, хто махає плавцем, голосує за тебе.","Ніколи не сперечайся з людиною, яка контролює корм."];
+  function uniquePick(arr,el){let x;do{x=arr[Math.floor(Math.random()*arr.length)];}while(x===el.textContent&&arr.length>1);el.textContent=x;}
+  $("#forecastButton").addEventListener("click",()=>uniquePick(forecasts,$("#forecastText")));
+  $("#fishButton").addEventListener("click",()=>uniquePick(fish,$("#fishText")));
   syncSaved();
 })();
