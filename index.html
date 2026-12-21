@@ -22,7 +22,7 @@
         <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
           <li class="nav-item"><a class="nav-link" href="#encyclopedia">Енциклопедія</a></li>
           <li class="nav-item"><a class="nav-link" href="#archive">Архів мемів</a></li>
-          <li class="nav-item"><a class="nav-link" href="#gallery">Галерея</a></li>
+          <li class="nav-item"><a class="nav-link" href="#chaos">Хаос</a></li><li class="nav-item"><a class="nav-link" href="#gallery">Галерея</a></li>
           <li class="nav-item"><a class="nav-link" href="#about">Про проєкт</a></li>
           <li class="nav-item ms-lg-2"><button class="btn btn-outline-pink btn-sm" id="savedToggle">★ Збережене <span id="savedCount">0</span></button></li>
         </ul>
@@ -38,7 +38,7 @@
           <h1>Ласкаво просимо<br>у <span>всесвіт Шури.</span></h1>
           <p class="hero-lead">Місце, де пиво має власну історію, рибка — особливий статус, а меми стають культурною спадщиною.</p>
           <div class="hero-actions"><a class="btn btn-pink" href="#encyclopedia">Відкрити енциклопедію <span>↗</span></a><a class="text-link" href="#archive">Переглянути архів <span>→</span></a></div>
-          <div class="hero-meta"><span><b>01</b> ВСЕСВІТ</span><span><b>∞</b> МЕМІВ</span><span><b>100%</b> ШУРА</span></div>
+          <div class="hero-meta"><span><b>01</b> ВСЕСВІТ</span><span><b>∞</b> МЕМІВ</span><span><b>100%</b> ШУРА</span><span><b>404</b> СЕНС</span></div>
         </div>
         <aside class="hero-note">
           <div class="note-top"><span>ЦИТАТА З АРХІВУ</span><span class="note-index">№ 001</span></div>
@@ -79,6 +79,20 @@
           <div class="col-lg-5"><div class="archive-panel"><div class="panel-title">ГЕНЕРАТОР НАСТРОЮ <span>RND/01</span></div><p>Потрібна випадкова фраза для настрою?</p><div class="generated-phrase" id="generatedPhrase">Шура, піва хачу!</div><button class="btn btn-pink w-100" id="generatePhrase">Згенерувати фразу ↻</button><small>Генератор використовує відому фразу та нові жартівливі варіації. Варіації не є історичними цитатами.</small></div></div>
         </div>
         <div class="archive-note mt-4"><span class="note-icon">i</span><p><b>Примітка редакції.</b> Архів розрізняє підтверджені мемні фрази та нові жарти. Ми не приписуємо персонажам вигадані цитати й не видаємо припущення за канон.</p></div>
+      </div>
+    </section>
+
+    <section class="chaos-section section-pad" id="chaos">
+      <div class="container">
+        <div class="section-heading"><div><div class="eyebrow">03 / ЛАБОРАТОРІЯ АБСУРДУ</div><h2>Відділ дивних рішень<span>.</span></h2><p>Науково непідтверджені, але дуже впевнені дослідження.</p></div><div class="section-side-label">CHAOS LEVEL<br>OVER 9000</div></div>
+        <div class="row g-3">
+          <div class="col-lg-7"><div class="chaos-main"><div class="chaos-kicker"><span class="live-pulse"></span> ЕКСПЕРИМЕНТ № 404</div><div class="chaos-result" id="chaosResult" aria-live="polite">Натисни кнопку. Комісія вже хвилюється.</div><div class="chaos-meta"><span id="chaosCategory">ОЧІКУЄМО РІШЕННЯ</span><span id="chaosCounter">0 / ∞</span></div><button class="btn btn-pink" id="chaosButton">ЗАПУСТИТИ ХАОС ↗</button></div></div>
+          <div class="col-lg-5"><div class="chaos-stack">
+            <div class="mini-oracle"><div class="mini-label">🔮 ПИВНИЙ ПРОГНОЗ</div><p id="forecastText">Сьогодні зорі радять не сперечатися з холодильником.</p><button class="text-link" id="forecastButton">Перечитати долю ↻</button></div>
+            <div class="mini-oracle fish-oracle"><div class="mini-label">🐟 РИБ'ЯЧА МУДРІСТЬ</div><p id="fishText">Рибка мовчить, бо знає більше, ніж говорить.</p><button class="text-link" id="fishButton">Ще мудрість ↻</button></div>
+          </div></div>
+        </div>
+        <div class="disclaimer-chaos">УСІ РЕЗУЛЬТАТИ ЦЬОГО РОЗДІЛУ — АВТОРСЬКІ ЖАРТИ, А НЕ ІСТОРИЧНІ ЦИТАТИ ЧИ КАНОН.</div>
       </div>
     </section>
 
