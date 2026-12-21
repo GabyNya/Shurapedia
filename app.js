@@ -168,5 +168,17 @@
     $("#articleModalBody").innerHTML=article.body.map(([heading,paragraph])=>'<section class="article-modal-section"><h3>'+heading+'</h3><p>'+paragraph+'</p></section>').join("");
     articleModal?.show();
   }));
+  // Ripple feedback for Bootstrap controls and interactive links.
+  document.addEventListener('pointerdown',event=>{
+    const target=event.target.closest('.btn,.btn-pink,.btn-outline-pink,.card-link,.save-btn,.text-link');
+    if(!target||target.disabled||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const rect=target.getBoundingClientRect(),ripple=document.createElement('span');
+    ripple.className='btn-ripple';ripple.style.left=(event.clientX-rect.left)+'px';ripple.style.top=(event.clientY-rect.top)+'px';
+    target.appendChild(ripple);ripple.addEventListener('animationend',()=>ripple.remove(),{once:true});
+  });
+  document.querySelectorAll('#mainNav .nav-link').forEach(link=>link.addEventListener('click',()=>{
+    const nav=document.getElementById('mainNav');
+    if(nav?.classList.contains('show')&&window.bootstrap)bootstrap.Collapse.getOrCreateInstance(nav).hide();
+  }));
   syncSaved();
 })();
